@@ -1556,3 +1556,53 @@ summary:focus-visible {
   background:
     linear-gradient(180deg, #ffffff25, transparent 60%), rgba(0, 125, 78, 0.87);
 }
+
+.install-banner {
+  position: fixed;
+  z-index: 1000;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  left: 16px;
+  right: 16px;
+  max-width: 440px;
+  margin: auto;
+  display: flex;
+  gap: 12px;
+  padding: 18px;
+  border: 1px solid #aa8dbe66;
+  border-radius: 22px;
+  background: #261d34;
+  color: #fff;
+  box-shadow: 0 10px 50px #0008;
+}
+.install-banner img {
+  border-radius: 12px;
+  flex-shrink: 0;
+}
+.install-banner p {
+  margin: 8px 0;
+  line-height: 1.6;
+  font-size: 13px;
+}
+.install-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.install-actions button {
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: #ffffff18;
+  font-size: 13px;
+}
+.install-banner strong,
+.install-banner p,
+.install-banner button {
+  color: #fff;
+}
+.install-banner img {
+  width: 44px;
+  height: 44px;
+  min-height: 0;
+  align-self: flex-start;
+  object-fit: contain;
+}

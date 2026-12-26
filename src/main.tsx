@@ -1,3 +1,4 @@
+import { InstallBanner } from "./pwa";
 import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -31,7 +32,7 @@ import { Capacitor } from "@capacitor/core";
 import { App as NativeApp } from "@capacitor/app";
 const authRedirect = Capacitor.isNativePlatform()
   ? "myway://auth-callback"
-  : window.location.origin;
+  : new URL(import.meta.env.BASE_URL, window.location.origin).href;
 
 type Row = Record<string, any>;
 function Photo({
@@ -621,11 +622,19 @@ function App() {
         </button>
         <small>
           Leggi la{" "}
-          <a href="/privacy-policy.html" target="_blank" rel="noreferrer">
+          <a
+            href={`${import.meta.env.BASE_URL}privacy-policy.html`}
+            target="_blank"
+            rel="noreferrer"
+          >
             privacy
           </a>{" "}
           e le{" "}
-          <a href="/community-guidelines.html" target="_blank" rel="noreferrer">
+          <a
+            href={`${import.meta.env.BASE_URL}community-guidelines.html`}
+            target="_blank"
+            rel="noreferrer"
+          >
             regole della community
           </a>
           .
@@ -1438,7 +1447,7 @@ function App() {
                 </button>
                 <a
                   className="text"
-                  href="/privacy-policy.html"
+                  href={`${import.meta.env.BASE_URL}privacy-policy.html`}
                   target="_blank"
                   rel="noreferrer"
                 >
@@ -1762,5 +1771,6 @@ function App() {
 createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <App />
+    <InstallBanner />
   </React.StrictMode>,
 );
