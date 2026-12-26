@@ -1,0 +1,24 @@
+name: Verifica My Way
+on: [push, pull_request]
+jobs:
+  web-and-database:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck && npm run lint && npm run test:db && npm run test:reset && npm run test:mobile-reset && npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Verifica UI
+        run: |
+          npx vite preview --host 0.0.0.0 > /tmp/myway-preview.log 2>&1 &
+          curl --retry 30 --retry-delay 1 --retry-connrefused --fail http://localhost:4173 > /dev/null
+          npm run test:ui
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: schermate-qa
+          path: docs/store/screenshots

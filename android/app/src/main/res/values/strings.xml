@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">My Way</string>
+    <string name="title_activity_main">My Way</string>
+    <string name="package_name">com.myway.app</string>
+    <string name="custom_url_scheme">myway</string>
+</resources>
