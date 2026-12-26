@@ -36,3 +36,7 @@ Puoi modificare nome, avatar e bio nel Profilo, eliminare i tuoi post e storie e
 ## Minori e aggiornamenti
 
 Il gestore deve definire età minima, eventuali verifiche e consenso richiesto dalla normativa applicabile prima del lancio: **[DEFINIRE REQUISITI DI ETÀ]**. Le modifiche sostanziali a questa informativa saranno comunicate nell’app o attraverso i contatti disponibili. Questa bozza descrive il codice consegnato e richiede verifica del titolare rispetto al servizio effettivamente pubblicato.
+
+## Mappa e posizione facoltativa
+
+Aprire Mappa richiede il permesso del browser per mostrare la propria posizione. Il punto preciso resta sul dispositivo. Solo attivando “Condividi la posizione approssimata” nelle impostazioni Mappa vengono inviate a Supabase coordinate arrotondate a due decimali (circa 1 km). La ricerca mostra queste coordinate approssimate alle persone autenticate entro 20 km, escludendo i blocchi, per un’ora dall’ultimo aggiornamento. Riaprire Mappa rinnova la condivisione se ancora attiva. Disattivare l’opzione elimina la posizione salvata; eliminare l’account la rimuove. Le righe scadute restano nel database fino alla disattivazione o cancellazione dell’account, ma non sono più restituite dalla ricerca. Le distanze sono stime in linea d’aria. Le tile provengono da OpenStreetMap, che riceve l’indirizzo IP e l’area visualizzata. Le mappe e le posizioni altrui non vengono salvate nella cache offline dell’app. I preferiti sono conservati solo nel browser, separatamente per account.

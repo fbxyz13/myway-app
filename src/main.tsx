@@ -6,7 +6,6 @@ import {
   Search,
   MessageCircle,
   Bell,
-  User,
   Plus,
   ArrowUpRight,
   ArrowLeft,
@@ -20,10 +19,20 @@ import {
   X,
   Compass,
   Sparkles,
+  Star,
+  Camera,
+  MoreVertical,
+  MapPin,
+  Phone,
+  CircleDashed,
 } from "lucide-react";
 import type { User as AuthUser } from "@supabase/supabase-js";
-import { db, configured, check, upload, signed } from "./backend";
+import { db, configured, check, upload } from "./backend";
 import "./style.css";
+import "./whatsapp.css";
+import { ChatList } from "./ChatList";
+import { NearbyMap } from "./NearbyMap";
+import { Photo, type Row } from "./Photo";
 import "@fontsource/manrope/latin-400.css";
 import "@fontsource/manrope/latin-600.css";
 import "@fontsource/manrope/latin-700.css";
@@ -34,46 +43,6 @@ const authRedirect = Capacitor.isNativePlatform()
   ? "myway://auth-callback"
   : "https://fbxyz13.github.io/myway-app/";
 
-type Row = Record<string, any>;
-function Photo({
-  bucket,
-  path,
-  ...props
-}: {
-  bucket: string;
-  path?: string | null;
-  alt: string;
-  className?: string;
-}) {
-  const [url, setUrl] = useState("");
-  useEffect(() => {
-    let active = true;
-    setUrl("");
-    const refresh = () => {
-      if (path)
-        signed(bucket, path)
-          .then((u) => {
-            if (active) setUrl(u);
-          })
-          .catch(() => {
-            if (active) setUrl("");
-          });
-    };
-    refresh();
-    const timer = setInterval(refresh, 50 * 60 * 1000);
-    return () => {
-      clearInterval(timer);
-      active = false;
-    };
-  }, [bucket, path]);
-  return url ? (
-    <img src={url} {...props} />
-  ) : (
-    <div className={props.className || "avatar"}>
-      <User size={22} />
-    </div>
-  );
-}
 function Empty({
   icon: Icon = Compass,
   title,
@@ -101,7 +70,7 @@ function App() {
     [ready, setReady] = useState(false),
     [profileLoading, setProfileLoading] = useState(true),
     [profile, setProfile] = useState<Row | null>(null),
-    [tab, setTab] = useState("Home"),
+    [tab, setTab] = useState("Chat"),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false),
     [notice, setNotice] = useState(""),
@@ -124,6 +93,11 @@ function App() {
     [story, setStory] = useState<Row | null>(null),
     [comments, setComments] = useState<Row[] | null>(null),
     [postId, setPostId] = useState("");
+  const [mapSettings, setMapSettings] = useState(false),
+    [mapSearch, setMapSearch] = useState(false),
+    [menu, setMenu] = useState(false);
+  const [cameraFile, setCameraFile] = useState<File | null>(null);
+  const cameraInput = React.useRef<HTMLInputElement>(null);
   const run = async (fn: () => Promise<void>) => {
     setBusy(true);
     setError("");
@@ -237,7 +211,36 @@ function App() {
     setPosts(results[0].data || []);
     setStories(results[1].data || []);
     setFollows(results[2].data || []);
-    setChats(results[3].data || []);
+    const conversations = results[3].data || [];
+    const summaries = await db.rpc("chat_summaries");
+    check(summaries.error);
+    let favorites: string[] = [];
+    try {
+      favorites = JSON.parse(
+        localStorage.getItem(`favorites-${profile.id}`) || "[]",
+      );
+    } catch {
+      /* unavailable storage */
+    }
+    setChats(
+      conversations
+        .map((c) => {
+          const summary = summaries.data?.find(
+            (x: Row) => x.conversation_id === c.id,
+          );
+          return {
+            ...c,
+            last: summary?.last_message,
+            unread: Number(summary?.unread || 0),
+            favorite: Array.isArray(favorites) && favorites.includes(c.id),
+          };
+        })
+        .sort(
+          (a, b) =>
+            new Date(b.last?.created_at || b.created_at).getTime() -
+            new Date(a.last?.created_at || a.created_at).getTime(),
+        ),
+    );
     setNotifications(results[4].data || []);
     const blocked = await db.from("user_blocks").select("*");
     check(blocked.error);
@@ -266,6 +269,16 @@ function App() {
           table: "conversation_members",
           filter: `user_id=eq.${profile.id}`,
         },
+        () => void run(load),
+      )
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "messages" },
+        () => void run(load),
+      )
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "message_reads" },
         () => void run(load),
       )
       .subscribe();
@@ -367,7 +380,7 @@ function App() {
       else if (comments) setComments(null);
       else if (chat) setChat(null);
       else if (view) setView(null);
-      else if (tab !== "Home") setTab("Home");
+      else if (tab !== "Chat") setTab("Chat");
       else void NativeApp.exitApp();
     });
     return () => {
@@ -717,29 +730,90 @@ function App() {
     </button>
   );
   return (
-    <div className="shell">
-      <header>
-        <button className="wordmark" onClick={() => go("Home")}>
-          my way<span>✳</span>
-        </button>
-        <div className="header-actions">
-          <span className="live">il tuo spazio</span>
-          <button
-            className="round"
-            aria-label="Cerca persone"
-            onClick={() => go("Cerca")}
-          >
-            <Search size={21} />
-          </button>
-          <button
-            aria-label="Crea un post"
-            className="round accent"
-            onClick={() => setCompose(true)}
-          >
-            <Plus size={22} />
-          </button>
+    <div className={`shell wa-shell ${tab === "Mappa" ? "map-tab" : ""}`}>
+      <header className="wa-header">
+        <strong>
+          {tab === "Chat" ? "WhatsApp" : tab === "Home" ? "Aggiornamenti" : tab}
+        </strong>
+        <div>
+          {tab === "Chat" && (
+            <button
+              aria-label="Fotocamera"
+              onClick={() => cameraInput.current?.click()}
+            >
+              <Camera size={23} />
+            </button>
+          )}
+          {(tab === "Chat" || tab === "Mappa") && (
+            <button
+              aria-label="Cerca"
+              onClick={() =>
+                tab === "Mappa"
+                  ? (setMapSearch(!mapSearch), setMapSettings(false))
+                  : document.getElementById("chat-search")?.focus()
+              }
+            >
+              <Search size={23} />
+            </button>
+          )}
+          {tab === "Mappa" ? (
+            <button
+              aria-label="Impostazioni mappa"
+              onClick={() => {
+                setMapSettings(!mapSettings);
+                setMapSearch(false);
+              }}
+            >
+              <Settings size={23} />
+            </button>
+          ) : (
+            <button aria-label="Menu" onClick={() => setMenu(!menu)}>
+              <MoreVertical size={23} />
+            </button>
+          )}
         </div>
       </header>
+      <input
+        ref={cameraInput}
+        type="file"
+        accept="image/*"
+        capture="environment"
+        hidden
+        onChange={(e) => {
+          if (e.target.files?.length) {
+            setCompose(true);
+            setCameraFile(e.target.files[0]);
+          }
+        }}
+      />
+      {menu && (
+        <div className="wa-menu">
+          <button
+            onClick={() => {
+              go("Profilo");
+              setMenu(false);
+            }}
+          >
+            Profilo e impostazioni
+          </button>
+          <button
+            onClick={() => {
+              go("Notifiche");
+              setMenu(false);
+            }}
+          >
+            Notifiche
+          </button>
+          <button
+            onClick={() => {
+              go("Cerca");
+              setMenu(false);
+            }}
+          >
+            Nuova conversazione o gruppo
+          </button>
+        </div>
+      )}
       <main className="content" aria-busy={busy}>
         {error && (
           <div className="error" role="alert">
@@ -754,30 +828,11 @@ function App() {
             {notice}
           </p>
         )}
-        {(tab === "Cerca" || (tab === "Chat" && !chat)) && (
-          <div className="connection-tabs">
-            <button
-              className={tab === "Chat" ? "selected" : ""}
-              onClick={() => go("Chat")}
-            >
-              Messaggi
-            </button>
-            <button
-              className={tab === "Cerca" ? "selected" : ""}
-              onClick={() => go("Cerca")}
-            >
-              Persone
-            </button>
-          </div>
-        )}
         {tab === "Home" && (
           <>
             <div className="section-title">
               <div>
-                <div className="eyebrow">IL TUO QUOTIDIANO, CONDIVISO</div>
-                <h1>
-                  Vicini, a modo nostro<span className="pink">.</span>
-                </h1>
+                <h1>Aggiornamenti</h1>
               </div>
               <Sparkles size={24} />
             </div>
@@ -984,6 +1039,58 @@ function App() {
             )}
           </>
         )}
+        {tab === "Cerca" && (
+          <>
+            {" "}
+            <details>
+              <summary>Crea un gruppo</summary>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const f = new FormData(e.currentTarget);
+                  void run(async () => {
+                    const names = String(f.get("users"))
+                      .split(",")
+                      .map((s) => s.trim().replace(/^@/, ""));
+                    const { data, error } = await db
+                      .from("profiles")
+                      .select("id")
+                      .in("username", names);
+                    check(error);
+                    if (!data || data.length !== new Set(names).size)
+                      throw Error(
+                        "Controlla gli username: alcuni non sono stati trovati.",
+                      );
+                    await start(
+                      data.map((x) => x.id),
+                      String(f.get("title")),
+                    );
+                  });
+                }}
+              >
+                {field("title", "Nome del gruppo")}
+                {field(
+                  "users",
+                  "Username dei partecipanti, separati da virgole",
+                )}
+                <button className="primary" disabled={busy}>
+                  Crea gruppo
+                </button>
+              </form>
+            </details>
+          </>
+        )}
+        {tab === "Mappa" && (
+          <NearbyMap
+            uid={profile.id}
+            onChat={(id) => void run(() => start([id]))}
+            settings={mapSettings}
+            search={mapSearch}
+          />
+        )}
+        {tab === "Chiamate" && (
+          <p className="wa-empty">Le chiamate non sono ancora disponibili.</p>
+        )}
         {tab === "Chat" &&
           (chat ? (
             <>
@@ -995,7 +1102,37 @@ function App() {
                   <ArrowLeft />
                 </button>
                 <h2>{chat.title || "Conversazione"}</h2>
-                <span className="badge">Privata</span>
+                <button
+                  aria-label="Preferito"
+                  aria-pressed={!!chats.find((c) => c.id === chat.id)?.favorite}
+                  onClick={() => {
+                    const next = chats.map((c) =>
+                      c.id === chat.id ? { ...c, favorite: !c.favorite } : c,
+                    );
+                    setChats(next);
+                    try {
+                      localStorage.setItem(
+                        `favorites-${profile.id}`,
+                        JSON.stringify(
+                          next.filter((c) => c.favorite).map((c) => c.id),
+                        ),
+                      );
+                    } catch {
+                      setError(
+                        "Preferiti non salvati: memoria del browser non disponibile.",
+                      );
+                    }
+                  }}
+                >
+                  <Star
+                    size={20}
+                    fill={
+                      chats.find((c) => c.id === chat.id)?.favorite
+                        ? "currentColor"
+                        : "none"
+                    }
+                  />
+                </button>
               </div>
               <div className="messages">
                 {messages.length ? (
@@ -1111,89 +1248,15 @@ function App() {
             </>
           ) : (
             <>
-              <div className="eyebrow">LE PAROLE ACCORCIANO LE DISTANZE</div>
-              <h1>Le tue chat.</h1>
-              <button className="primary" onClick={() => go("Cerca")}>
-                <Plus size={18} /> Nuova conversazione
-              </button>
-              {chats.length ? (
-                chats.map((c) => (
-                  <button
-                    className="person"
-                    key={c.id}
-                    onClick={() => {
-                      setMessages([]);
-                      setChat({
-                        ...c,
-                        title:
-                          c.title ||
-                          c.conversation_members
-                            .filter((m: Row) => m.user_id !== profile.id)
-                            .map((m: Row) => m.profiles.name)
-                            .join(", "),
-                      });
-                    }}
-                  >
-                    <div className="avatar">
-                      <MessageCircle />
-                    </div>
-                    <span>
-                      <strong>
-                        {c.title ||
-                          c.conversation_members
-                            .filter((m: Row) => m.user_id !== profile.id)
-                            .map((m: Row) => m.profiles.name)
-                            .join(", ")}
-                      </strong>
-                      <small>
-                        {c.is_group ? "Gruppo" : "Conversazione privata"}
-                      </small>
-                    </span>
-                    <ArrowUpRight size={18} />
-                  </button>
-                ))
-              ) : (
-                <Empty icon={MessageCircle} title="Fai spazio a un ciao.">
-                  Le tue conversazioni ti aspettano qui. Cerca una persona per
-                  iniziare.
-                </Empty>
-              )}
-              <details>
-                <summary>Crea un gruppo</summary>
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    const f = new FormData(e.currentTarget);
-                    void run(async () => {
-                      const names = String(f.get("users"))
-                        .split(",")
-                        .map((s) => s.trim().replace(/^@/, ""));
-                      const { data, error } = await db
-                        .from("profiles")
-                        .select("id")
-                        .in("username", names);
-                      check(error);
-                      if (!data || data.length !== new Set(names).size)
-                        throw Error(
-                          "Controlla gli username: alcuni non sono stati trovati.",
-                        );
-                      await start(
-                        data.map((x) => x.id),
-                        String(f.get("title")),
-                      );
-                    });
-                  }}
-                >
-                  {field("title", "Nome del gruppo")}
-                  {field(
-                    "users",
-                    "Username dei partecipanti, separati da virgole",
-                  )}
-                  <button className="primary" disabled={busy}>
-                    Crea gruppo
-                  </button>
-                </form>
-              </details>
+              <ChatList
+                chats={chats}
+                uid={profile.id}
+                open={(c) => {
+                  setMessages([]);
+                  setChat(c);
+                }}
+                create={() => go("Cerca")}
+              />
             </>
           ))}
         {tab === "Notifiche" && (
@@ -1473,47 +1536,25 @@ function App() {
           </>
         )}
       </main>
-      <nav
-        aria-label="Navigazione principale"
-        style={
-          {
-            "--tab-index":
-              tab === "Home"
-                ? 0
-                : tab === "Chat" || tab === "Cerca"
-                  ? 1
-                  : tab === "Notifiche"
-                    ? 2
-                    : 3,
-          } as React.CSSProperties
-        }
-      >
+      <nav className="wa-nav" aria-label="Navigazione principale">
         {[
-          [Home, "Home"],
-          [MessageCircle, "Chat"],
-          [Bell, "Notifiche"],
-          [User, "Profilo"],
-        ].map(([Icon, label]) => {
+          [MessageCircle, "Chat", "Chat"],
+          [CircleDashed, "Home", "Aggiornamenti"],
+          [MapPin, "Mappa", "Mappa"],
+          [Phone, "Chiamate", "Chiamate"],
+        ].map(([Icon, t, label]) => {
           const I = Icon as typeof Home;
           return (
             <button
-              key={String(label)}
-              className={
-                tab === label || (tab === "Cerca" && label === "Chat")
-                  ? "active"
-                  : ""
-              }
-              aria-current={
-                tab === label || (tab === "Cerca" && label === "Chat")
-                  ? "page"
-                  : undefined
-              }
-              onClick={() => go(String(label))}
+              key={String(t)}
+              aria-current={tab === t ? "page" : undefined}
+              className={tab === t ? "active" : ""}
+              onClick={() => go(String(t))}
             >
-              <I size={23} />
-              <span>{label === "Chat" ? "Connessioni" : String(label)}</span>
-              {label === "Notifiche" &&
-                notifications.some((n) => !n.read_at) && <i />}
+              <span className="nav-icon">
+                <I size={24} />
+              </span>
+              <span>{String(label)}</span>
             </button>
           );
         })}
@@ -1594,7 +1635,9 @@ function App() {
                 void run(async () => {
                   const path = await upload(
                     "posts",
-                    f.get("photo") as File,
+                    (f.get("photo") as File)?.size
+                      ? (f.get("photo") as File)
+                      : cameraFile!,
                     profile.id,
                   );
                   const { data, error } = await db
@@ -1618,12 +1661,16 @@ function App() {
                     check(media.error);
                   }
                   setCompose(false);
+                  setCameraFile(null);
                   await load();
                   go("Home");
                 });
               }}
             >
-              {fileInput("photo", true)}
+              {fileInput("photo", !cameraFile)}
+              {cameraFile && (
+                <p>Foto dalla fotocamera pronta: {cameraFile.name}</p>
+              )}
               <label>
                 Didascalia
                 <textarea

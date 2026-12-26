@@ -15,6 +15,12 @@ grant all on storage.objects to authenticated;create publication supabase_realti
 await pg.exec(
   readFileSync("supabase/migrations/202612260001_initial.sql", "utf8"),
 );
+await pg.exec(
+  readFileSync("supabase/migrations/202612260002_nearby.sql", "utf8"),
+);
+await pg.exec(
+  readFileSync("supabase/migrations/202612260003_chat_summaries.sql", "utf8"),
+);
 const a = "00000000-0000-4000-8000-000000000001",
   b = "00000000-0000-4000-8000-000000000002",
   c = "00000000-0000-4000-8000-000000000003";
@@ -48,6 +54,35 @@ await denied(
   `insert into profiles values('${crypto.randomUUID()}','impostor','Fake','','',now())`,
 );
 await denied(a, `update profiles set username='bob' where id='${a}'`);
+// Opt-in, rounding, owner-only access, radius, expiry and block filtering.
+assert.equal(
+  (await as(a, "select * from nearby_people(41.90,12.49)")).rows.length,
+  0,
+);
+await as(b, "select share_location(41.90123,12.49123)");
+assert.equal((await as(a, "select * from nearby_locations")).rows.length, 0);
+assert.equal(
+  (await as(b, "select latitude from nearby_locations")).rows[0].latitude,
+  41.9,
+);
+assert.equal(
+  (await as(a, "select * from nearby_people(41.90,12.49)")).rows.length,
+  1,
+);
+assert.equal((await as(a, "select * from nearby_people(45,9)")).rows.length, 0);
+await denied(
+  a,
+  `insert into nearby_locations(user_id,latitude,longitude) values('${a}',41.9,12.49)`,
+);
+await denied(a, "select share_location(91,12)");
+await pg.exec(
+  "reset role; update nearby_locations set updated_at=now()-interval '2 hours'",
+);
+assert.equal(
+  (await as(a, "select * from nearby_people(41.90,12.49)")).rows.length,
+  0,
+);
+await as(b, "select share_location(41.90,12.49)");
 const cid = (
   await as(a, `select start_conversation(array['${b}']::uuid[]) as id`)
 ).rows[0].id;
@@ -83,6 +118,11 @@ await denied(
   `insert into messages(conversation_id,sender_id,media_path) values('${cid}','${b}','${cid}/${a}/spoof.jpg')`,
 );
 assert.equal((await as(c, "select * from messages")).rows.length, 0);
+assert.equal(
+  Number((await as(b, "select unread from chat_summaries()")).rows[0].unread),
+  1,
+);
+assert.equal((await as(c, "select * from chat_summaries()")).rows.length, 0);
 await as(
   b,
   `insert into message_reads(message_id,user_id) values('${mid}','${b}')`,
@@ -154,8 +194,14 @@ await denied(
   c,
   `insert into reports(reporter_id,target_id,reason) values('${b}','${a}','Impostore')`,
 );
+assert.equal(
+  (await as(a, "select * from nearby_people(41.90,12.49)")).rows.length,
+  0,
+);
+await as(b, `delete from nearby_locations where user_id='${b}'`);
+assert.equal((await as(b, "select * from nearby_locations")).rows.length, 0);
 await pg.exec("reset role");
 await pg.close();
 console.log(
-  "PASS: schema, triggers, unique usernames, private chats, sender ownership, reads, Storage, notifications, expiry and cascades.",
+  "PASS: schema, triggers, unique usernames, private chats, sender ownership, reads, Storage, notifications, expiry, cascades, nearby location RLS/rounding/radius/expiry/blocks, chat summary RLS.",
 );

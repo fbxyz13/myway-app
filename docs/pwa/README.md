@@ -31,3 +31,7 @@ Il test usa Chromium con user agent/viewport iPhone, non un dispositivo iOS real
 Verifica pubblica del 26 dicembre 2026: https://fbxyz13.github.io/myway-app/ risponde HTTP 200; build pubblicata `gh-pages` commit `02157b9`. Tutti i test sopra sono passati anche con `PWA_URL=https://fbxyz13.github.io/myway-app/ npm run test:pwa`; gli screenshot allegati provengono da questa esecuzione pubblica. L'installazione fisica su iPhone non è stata eseguita.
 
 Conferma email (`emailRedirectTo`) e recupero password (`redirectTo`) nel codice web usano esplicitamente `https://fbxyz13.github.io/myway-app/`; Capacitor mantiene `myway://auth-callback`. Test: `node tests/auth-redirects.mjs` intercetta le richieste Supabase e verifica il parametro `redirect_to` per entrambi i moduli senza inviare email. Per verificare il sito pubblicato: `PWA_URL=https://fbxyz13.github.io/myway-app/ node tests/auth-redirects.mjs`. Site URL e Redirect URLs Supabase vengono aggiornati manualmente dal proprietario.
+
+## Chat e Mappa Android (26 dicembre 2026)
+
+Home autenticata aggiornata a Chat, con tab Mappa separata Leaflet/OpenStreetMap, senza cache di tile o dati privati. Icona originale fornita dall'utente applicata a favicon, icone any/maskable/apple-touch e risorse Android. Dettagli database, privacy, limiti e prove: [Chat e Mappa](../whatsapp-map.md). Build Pages, lint/typecheck, test database e UI mobile 390×844/360×800 superati, inclusi tile reali, pin/card/Chat e geolocalizzazione negata. Test PWA della build di produzione superati su preview, inclusa ricarica offline.
