@@ -1,7 +1,7 @@
 
-const CACHE = 'myway-shell-665d635bf214474e';
+const CACHE = 'myway-shell-ec6870b7cdfc1148';
 const BASE = "/myway-app/";
-const FILES = ["/myway-app/community-guidelines.html","/myway-app/favicon.png","/myway-app/index.html","/myway-app/manifest.webmanifest","/myway-app/privacy-policy.html","/myway-app/icons/apple-touch-icon.png","/myway-app/icons/icon-192.png","/myway-app/icons/icon-512.png","/myway-app/assets/index-Bj6x6TsR.css","/myway-app/assets/index-sTcQEbBC.js","/myway-app/assets/manrope-latin-400-normal-gIwixObB.woff2","/myway-app/assets/manrope-latin-600-normal-CbbrQ8B-.woff2","/myway-app/assets/manrope-latin-700-normal-CXpbGuH5.woff2","/myway-app/assets/manrope-latin-800-normal-BG5vZigc.woff2","/myway-app/assets/react-DHz4kLit.js","/myway-app/assets/supabase-B06Vc3z3.js","/myway-app/assets/web-F1XDslEr.js"];
+const FILES = ["/myway-app/community-guidelines.html","/myway-app/favicon.png","/myway-app/index.html","/myway-app/manifest.webmanifest","/myway-app/privacy-policy.html","/myway-app/icons/apple-touch-icon.png","/myway-app/icons/icon-192.png","/myway-app/icons/icon-512.png","/myway-app/assets/index-Bj6x6TsR.css","/myway-app/assets/index-kEOxl7es.js","/myway-app/assets/manrope-latin-400-normal-gIwixObB.woff2","/myway-app/assets/manrope-latin-600-normal-CbbrQ8B-.woff2","/myway-app/assets/manrope-latin-700-normal-CXpbGuH5.woff2","/myway-app/assets/manrope-latin-800-normal-BG5vZigc.woff2","/myway-app/assets/react-DHz4kLit.js","/myway-app/assets/supabase-B06Vc3z3.js","/myway-app/assets/web-Ce2X0GvB.js"];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES)));
 });
