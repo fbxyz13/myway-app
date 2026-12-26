@@ -10,7 +10,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm run typecheck && npm run lint && npm run test:db && npm run build
+      - run: npm run typecheck && npm run lint && npm run test:db && npm run test:reset && npm run build
       - run: npx playwright install --with-deps chromium
       - name: Verifica UI
         run: |

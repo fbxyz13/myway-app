@@ -30,6 +30,10 @@ npm run build
 
 La chiave pubblica non può installare SQL, cambiare le impostazioni Auth o distribuire funzioni Edge. Non chiediamo né conserviamo credenziali amministrative nel client.
 
+### Vecchio schema confermato: reset autorizzato
+
+La diagnosi successiva ha individuato il vecchio schema con `display_name`, circoli e amicizie. Il titolare ha autorizzato a eliminarne i dati. Per **quel progetto** usare il file unico [supabase/reset_legacy_and_install.sql](supabase/reset_legacy_and_install.sql), seguendo [docs/reset-legacy.md](docs/reset-legacy.md): svuotare prima Storage dal pannello, poi eseguire una sola copia dell’intero file. Preserva gli account Auth, ricrea `public` e installa già lo schema nuovo; non aggiungere la migrazione originale. Non usarlo su un servizio in produzione o per conservare contenuti esistenti.
+
 ### Eliminazione account
 
 Il pulsante nel Profilo chiama `delete-account`: verifica il JWT con Supabase Auth, cancella i file propri nei quattro bucket e poi l’utente Auth; le FK cancellano i dati associati. La chiave `SUPABASE_SERVICE_ROLE_KEY` viene fornita **solo** dal runtime Edge. La funzione va distribuita prima di permettere registrazioni pubbliche:
