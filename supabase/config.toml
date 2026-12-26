@@ -1,0 +1,6 @@
+project_id = "my-way"
+
+# New publishable keys/signing keys are verified by auth.getUser in the function.
+# An Authorization header and valid authenticated user remain mandatory.
+[functions.delete-account]
+verify_jwt = false
