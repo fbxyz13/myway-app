@@ -6,9 +6,9 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#100e18",
-  "theme_color": "#100e18",
-  "description": "Le tue persone, il tuo mondo.",
+  "background_color": "#FFFFFF",
+  "theme_color": "#008069",
+  "description": "Chat e persone vicine",
   "icons": [
     {
       "src": "icons/icon-192.png",
@@ -21,6 +21,12 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
