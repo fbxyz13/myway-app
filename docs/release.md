@@ -8,7 +8,7 @@
 - Categoria suggerita: Social.
 - Icona: `docs/store/icon-512.png`, PNG 512×512.
 - Feature graphic: `docs/store/feature-1024x500.png`, PNG 1024×500.
-- Screenshot: `docs/store/screenshots`. Le immagini `*-qa.png` documentano stati vuoti con sessione intercettata dai test; rifarle con account reali prima della scheda definitiva.
+- Screenshot: `docs/store/screenshots`. Le immagini `*-qa.png` documentano stati vuoti con sessione intercettata dai test; rifarle con account reali prima della scheda definitiva. Le immagini `12`–`14` sono della WebView Android API 35; `15` mostra l’intero display Android.
 
 ## Prima del caricamento
 
