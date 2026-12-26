@@ -4,7 +4,9 @@ import androidx.activity.EdgeToEdge;
 import com.getcapacitor.BridgeActivity;
 public class MainActivity extends BridgeActivity {
     @Override public void onCreate(Bundle state) {
-        EdgeToEdge.enable(this);
         super.onCreate(state);
+        // Apply edge-to-edge after Capacitor has installed its NoActionBar theme.
+        EdgeToEdge.enable(this);
+        if (getSupportActionBar() != null) getSupportActionBar().hide();
     }
 }

@@ -4,8 +4,8 @@ Gli artefatti binari sono allegati al Task; i percorsi sotto sono quelli della s
 
 | File | Dimensione | SHA-256 |
 | --- | ---: | --- |
-| `artifacts/my-way-2.0.0-unsigned.aab` | 3,139,902 byte | `3a4ea97850c1d1f78dd4afbb487eea7347b43bea44894c74023692eddba1f8c7` |
-| `artifacts/my-way-2.0.0-debug.apk` | 4,718,478 byte | `b96ef7fce80c596cbe4326386d67d22298c2bdf1e603d284041bb45c3d225965` |
+| `artifacts/my-way-2.0.0-android-debug.apk` | 4,386,296 byte | `afaa65192567f34c46f09cd50116f328725185bd18e17a842dcef405e1c85542` |
+| `artifacts/my-way-2.0.0-android-unsigned.aab` | 3,040,425 byte | `edaac562f2f07475a276881c24c96ee6f6a1b33e8d6bd55918765d5a59c52a92` |
 
 - APK: debug, firmato con chiave di sviluppo, installabile per collaudo. Pacchetto `com.myway.app`, versione 2.0.0 (1), minSdk 23, target/compile SDK 35. Firma verificata con `apksigner` (v1 e v2).
 - AAB: build release **non firmata**, da rigenerare/firmare con il keystore di upload del titolare prima del caricamento Play.
@@ -14,4 +14,4 @@ Gli artefatti binari sono allegati al Task; i percorsi sotto sono quelli della s
 - SQL unico da incollare: `supabase/migrations/202612260001_initial.sql`. Diagnostica opzionale: `supabase/preflight.sql`.
 - Privacy: `docs/privacy-policy.md` e versione HTML in `public/`. Campi legali da completare.
 
-Build: `./gradlew --no-daemon --max-workers=2 assembleDebug bundleRelease`, JDK 21, API 35. Esito: **BUILD SUCCESSFUL**, 250 task (144 eseguiti, 106 aggiornati).
+Build: `./gradlew --no-daemon --max-workers=2 assembleDebug bundleRelease`, JDK 21, API 35. Esito finale: **BUILD SUCCESSFUL**.

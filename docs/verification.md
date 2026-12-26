@@ -47,3 +47,11 @@ I passi sopra non sono dichiarati superati. Non sono stati inviati messaggi, ema
 ## CI
 
 La configurazione ripetibile è in `docs/ci-template.yml`. Il token GitHub di questo Task non ha lo scope `workflow`: il server ha rifiutato il push quando il file era in `.github/workflows/ci.yml`. Per consegnare il codice senza chiedere ulteriori permessi, il file è fornito come modello. Un amministratore può copiarlo in `.github/workflows/ci.yml` con un accesso che consenta di creare workflow. Nessuna esecuzione Actions è dichiarata superata; tutti i controlli sopra sono stati eseguiti nella sandbox.
+
+## Prova nativa API 35
+
+Eseguita installazione con `adb install -r` e avvio `com.myway.app/.MainActivity` su AOSP Android 15/API 35 x86_64, con KVM. L’Activity si avvia e la WebView 124.0.6367.219 carica il bundle locale. Tramite DevTools della WebView sono stati letti il DOM italiano e `CSS.supports('backdrop-filter','blur(1px)') === true`, poi aperti registrazione e recupero senza inviare dati. Screenshot `12`–`14` catturati direttamente dalla WebView, non dal browser desktop.
+
+Durante il boot l’emulatore con RAM limitata e rendering software ha mostrato ANR di **Quickstep/System UI**. Non sono errori JavaScript o crash attribuiti a My Way, ma impediscono di certificare fluidità e prestazioni su Android. Sono state ridotte risoluzione e densità dell’emulatore per il controllo del rendering. Il collaudo su telefono reale resta necessario. La prova ha anche rilevato una barra titolo nativa duplicata: l’ordine di inizializzazione edge-to-edge è stato corretto e la barra nativa nascosta, mantenendo il solo header dell’app.
+
+L’esecuzione contemporanea di Gradle ed emulatore ha saturato RAM e swap della sandbox (3,9 GiB + 1,9 GiB). La compilazione è terminata con successo; l’emulatore è terminato sotto pressione di memoria. La verifica nativa finale viene quindi eseguita da sola. Questo limite dell’ambiente non viene conteggiato come test di prestazioni dell’app.
