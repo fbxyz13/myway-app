@@ -32,7 +32,7 @@ import { Capacitor } from "@capacitor/core";
 import { App as NativeApp } from "@capacitor/app";
 const authRedirect = Capacitor.isNativePlatform()
   ? "myway://auth-callback"
-  : new URL(import.meta.env.BASE_URL, window.location.origin).href;
+  : "https://fbxyz13.github.io/myway-app/";
 
 type Row = Record<string, any>;
 function Photo({
