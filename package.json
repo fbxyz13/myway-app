@@ -14,7 +14,9 @@
     "test:db": "node tests/database.mjs",
     "test:ui": "node tests/ui.mjs",
     "db:reset-sql": "node scripts/generate-reset-sql.mjs",
-    "test:reset": "node tests/reset-legacy.mjs"
+    "test:reset": "node tests/reset-legacy.mjs",
+    "db:mobile-sql": "node scripts/generate-mobile-sql.mjs",
+    "test:mobile-reset": "node tests/mobile-reset.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^7.4.0",

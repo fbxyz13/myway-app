@@ -32,7 +32,7 @@ La chiave pubblica non può installare SQL, cambiare le impostazioni Auth o dist
 
 ### Vecchio schema confermato: reset autorizzato
 
-La diagnosi successiva ha individuato il vecchio schema con `display_name`, circoli e amicizie. Il titolare ha autorizzato a eliminarne i dati. Per **quel progetto** usare il file unico [supabase/reset_legacy_and_install.sql](supabase/reset_legacy_and_install.sql), seguendo [docs/reset-legacy.md](docs/reset-legacy.md): svuotare prima Storage dal pannello, poi eseguire una sola copia dell’intero file. Preserva gli account Auth, ricrea `public` e installa già lo schema nuovo; non aggiungere la migrazione originale. Non usarlo su un servizio in produzione o per conservare contenuti esistenti.
+La diagnosi successiva ha individuato il vecchio schema con `display_name`, circoli e amicizie. Il titolare ha autorizzato a eliminarne i dati. Per **quel progetto**, dal telefono usare i tre file numerati in [supabase/mobile](supabase/mobile), ciascuno in una nuova query e nell’ordine 1 → 2 → 3, seguendo [docs/reset-legacy.md](docs/reset-legacy.md). Svuotare prima Storage dal pannello se richiesto. Non condividono tabelle temporanee; il file 1 accetta anche un reset già completato con `public` vuoto e preserva gli account Auth. Il file 2 contiene già la migrazione originale: non aggiungerne un’altra copia. Non usarlo su un servizio in produzione o per conservare contenuti esistenti.
 
 ### Eliminazione account
 
